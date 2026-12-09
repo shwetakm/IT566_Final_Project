@@ -15,8 +15,6 @@ class ProjectConsoleUI:
         print("============================= Welcome to the Expense Tracker Application =============================\n")
 
         print("Available Expense Files:")
-
-        # get expense file records from the database.
         self.list_expense_files()
 
         print(" ")
@@ -27,10 +25,11 @@ class ProjectConsoleUI:
 
             main_menu = show_main_menu()
 
-            if main_menu == "new":
-                self.add_new_expense_file()
+            # Temporarily disabled while testing JSON file viewing.
+            # if main_menu == "new":
+            #     self.add_new_expense_file()
 
-            elif main_menu == "view":
+            if main_menu == "view":
                 self.view_expense_file()
 
             elif main_menu == "exit":
@@ -40,74 +39,50 @@ class ProjectConsoleUI:
             else:
                 print("Error: Invalid choice. Please try again.")
 
-    # Display available expense files
+    # Display available JSON expense files
     def list_expense_files(self):
 
-        # database retrieval through ExpenseServices.
-        expense_files = self.expense_services.list_expense_files()
+        expense_files = self.expense_services.get_expense_files()
 
-        for expense_file in expense_files:
-            print(
-                expense_file["file_name"],
-                "| Storage:",
-                expense_file["storage_type"]
-            )
-
-    # Create a new expense file
-    def add_new_expense_file(self):
-
-        print("Please enter the file name (Recommended format is monthname_year, e.g., January_2024):")
-
-        file_name = input().strip().lower()
-
-        if not file_name.endswith(".json"):
-            file_name += ".json"
-
-        print("\nChoose where to save expense entries:")
-        print("File: Save to JSON file")
-        print("Database: Save to MySQL database")
-        print("Both: Save to JSON file and MySQL database")
-
-        storage_type = input("Enter your choice: ").strip().lower()
-
-        if storage_type not in ["file", "database", "both"]:
-            print("Invalid storage choice.")
+        if not expense_files:
+            print("No expense files found.")
             return
 
-        # ExpenseServices will enter the file name and storage choice in the expense_files db table
-        #It will create a JSON file only when storage_type is "file" or "both".
-
-        self.expense_services.create_expense_file(
-            file_name, storage_type
-        )
-
-        print(file_name + " created successfully.")
+        for file_name in expense_files:
+            print(file_name)
 
     # View an existing expense file
     def view_expense_file(self):
 
-        print("Please enter the file name without extension:")
+        expense_files = self.expense_services.get_expense_files()
 
-        file_name = input().strip().lower()
+        if not expense_files:
+            print("No expense files available to view.")
+            return
+
+        print("\nAvailable Expense Files:")
+
+        for file_name in expense_files:
+            print(file_name)
+
+        print("\nPlease enter the file name:")
+
+        file_name = input().strip()
 
         if not file_name.endswith(".json"):
             file_name += ".json"
 
-        # get the file record from expense_files.
-        # storage_type column will determine where expenses are read from.
-        expense_file = self.expense_services.get_expense_file(file_name)
-
-        if expense_file is None:
+        if file_name not in expense_files:
             print("Error: The specified expense file was not found.")
             return
 
-        print("Viewing the expense file:", file_name)
+        expenses = self.expense_services.get_expenses(file_name)
 
-        # ExpenseServices will select the storage location.
-        # For "both", MySQL will be the primary source.
-        expenses = self.expense_services.get_expenses(
-            expense_file["file_id"]
-        )
+        print("\nViewing expense file:", file_name)
+
+        if not expenses:
+            print("No expense entries found.")
+            return
 
         for item in expenses:
             print(
