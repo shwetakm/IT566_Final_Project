@@ -1,5 +1,18 @@
+meta:
+  version: v1
+  app_name: Expense Tracker
+  log_prefix: expense_tracker
+
 database:
-  host: localhost
-  port: 3306
-  user: root
-  database: expensetracker_pro
+  pool:
+    name: expense_tracker_pool
+    size: 5
+    reset_session: true
+    use_pure: true
+
+  connection:
+    config:
+      database: expensetracker_pro
+      user: root
+      host: localhost
+      port: 3306

@@ -1,7 +1,10 @@
 class ExpenseServices:
 
-    def __init__(self, file_persistence):
+    def __init__(self, file_persistence, mysql_persistence):
         self.file_persistence = file_persistence
+        self.mysql_persistence = mysql_persistence
+
+    # JSON file operations
 
     def get_expense_files(self):
         return self.file_persistence.get_expense_files()
@@ -9,8 +12,28 @@ class ExpenseServices:
     def create_expense_file(self, file_name):
         self.file_persistence.create_expense_file(file_name)
 
-    def get_expenses(self, file_name):
+    def get_expenses_file(self, file_name):
         return self.file_persistence.get_expenses(file_name)
 
-    def save_expenses(self, file_name, expenses):
+    def save_expenses_file(self, file_name, expenses):
         self.file_persistence.save_expenses(file_name, expenses)
+
+    # MySQL database operations
+
+    def get_database_expense_files(self):
+        return self.mysql_persistence.get_expense_files()
+
+    def get_database_expense_file(self, file_name):
+        return self.mysql_persistence.get_expense_file(file_name)
+
+    def create_database_expense_file(self, file_name, storage_type):
+        return self.mysql_persistence.create_expense_file(
+            file_name,
+            storage_type
+        )
+
+    def get_database_expenses(self, file_id):
+        return self.mysql_persistence.get_expenses(file_id)
+
+    def get_category_name(self, category_id):
+        return self.mysql_persistence.get_category_name(category_id)
