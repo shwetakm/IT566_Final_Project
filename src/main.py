@@ -26,7 +26,7 @@ def main():
     config = load_configuration()
 
 
-    application = ProjectConsoleUI()
+    application = ProjectConsoleUI(None)
     application.run()
 
 
