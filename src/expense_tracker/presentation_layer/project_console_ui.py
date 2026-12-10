@@ -1,7 +1,7 @@
 
 # Presentation layer for the Expense Tracker application
 
-from expense_tracker.presentation_layer.menu import show_main_menu
+from expense_tracker.presentation_layer.menu import show_main_menu, show_expense_menu
 
 
 class ProjectConsoleUI:
@@ -34,8 +34,7 @@ class ProjectConsoleUI:
                 self.add_new_expense_file()
 
             if main_menu == "view":
-                expense_files = self.list_expense_files()
-                self.view_expense_file(expense_files)
+                self.view_expense_file()
 
             elif main_menu == "exit":
                 print("Exiting the application.")
@@ -53,12 +52,15 @@ class ProjectConsoleUI:
 
 
     # View an existing expense file
-    def view_expense_file(self, expense_files):
+    def view_expense_file(self, file_name=None):
 
-        file_name = input("\nPlease enter the file name: ").strip()
+        if not file_name:
+            file_name = input("\nPlease enter the file name: ").strip()
 
         # Find the file in the existing database records
         selected_file = None
+
+        expense_files = self.list_expense_files()
 
         for item in expense_files:
             if item[1] == file_name:
@@ -87,6 +89,27 @@ class ProjectConsoleUI:
 
         for item in expenses:
             print(item)
+
+        submenu_running_flag = True
+        
+        while submenu_running_flag:
+            user_choice = show_expense_menu() # new entry | export | filter
+
+            if user_choice == "add":
+                #self.add_new_expense_entry(file_path)
+                print("New expense entry added successfully.")
+            elif user_choice == "export":
+                #self.export_expenses_to_csv(file_path)
+                pass
+            elif user_choice == "filter":
+                #self.filter_expenses(file_path)
+                pass
+            elif user_choice == "return":
+                submenu_running_flag = False
+                print("Returning to the main menu...")
+            else:
+                print("Error: Invalid choice. Please try again.")
+
 
     # Creates a new expense file
     def add_new_expense_file(self):
@@ -133,6 +156,7 @@ class ProjectConsoleUI:
             )
 
             print("\nExpense file created successfully.")
+            self.view_expense_file(file_name)
 
         except Exception as error:
             print(f"Problem creating expense file: {error}")
