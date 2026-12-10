@@ -14,9 +14,14 @@ class ProjectConsoleUI:
 
         print("============================= Welcome to the Expense Tracker Application =============================\n")
 
+        expense_files = self.list_expense_files()
         print("Available Expense Files:")
-        self.list_expense_files()
 
+        if expense_files:
+            for item in expense_files:
+                print(item[1])
+        else:
+            print("No expense files found.")
         print(" ")
 
         app_running_flag = True
@@ -30,7 +35,8 @@ class ProjectConsoleUI:
             #     self.add_new_expense_file()
 
             if main_menu == "view":
-                self.view_expense_file()
+                expense_files = self.list_expense_files()
+                self.view_expense_file(expense_files)
 
             elif main_menu == "exit":
                 print("Exiting the application.")
@@ -39,44 +45,40 @@ class ProjectConsoleUI:
             else:
                 print("Error: Invalid choice. Please try again.")
 
-    # Display available JSON expense files
+
+
+    # Display available expense files from MySQL
     def list_expense_files(self):
+        return self.expense_services.get_database_expense_files()
+    
 
-        expense_files = self.expense_services.get_expense_files()
-
-        if not expense_files:
-            print("No expense files found.")
-            return
-
-        for file_name in expense_files:
-            print(file_name)
 
     # View an existing expense file
-    def view_expense_file(self):
+    def view_expense_file(self, expense_files):
 
-        expense_files = self.expense_services.get_expense_files()
+        file_name = input("\nPlease enter the file name: ").strip()
 
-        if not expense_files:
-            print("No expense files available to view.")
-            return
+        # Find the file in the existing database records
+        selected_file = None
 
-        print("\nAvailable Expense Files:")
+        for item in expense_files:
+            if item[1] == file_name:
+                selected_file = item
+                break
 
-        for file_name in expense_files:
-            print(file_name)
-
-        print("\nPlease enter the file name:")
-
-        file_name = input().strip()
-
-        if not file_name.endswith(".json"):
-            file_name += ".json"
-
-        if file_name not in expense_files:
+        if selected_file is None:
             print("Error: The specified expense file was not found.")
             return
 
-        expenses = self.expense_services.get_expenses(file_name)
+        # Get file ID and storage type
+        file_id = selected_file[0]
+        storage_type = selected_file[3]
+
+        # Retrieve entries according to storage type
+        if storage_type == "file":
+            expenses = self.expense_services.get_expenses(file_name)
+        else:
+            expenses = self.expense_services.get_database_expenses(file_id)
 
         print("\nViewing expense file:", file_name)
 
@@ -85,7 +87,4 @@ class ProjectConsoleUI:
             return
 
         for item in expenses:
-            print(
-                f"{item['date']} | {item['category']} | "
-                f"${item['amount']} | {item['description']}"
-            )
+            print(item)

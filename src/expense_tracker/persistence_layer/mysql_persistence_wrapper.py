@@ -1,5 +1,5 @@
 
-"""Defines the MySQLPersistenceWrapper class."""
+# Defines the MySQLPersistenceWrapper class
 
 import logging
 
@@ -7,11 +7,10 @@ from mysql.connector import Error
 from mysql.connector.pooling import MySQLConnectionPool
 
 
+# Implements database operations for the Expense Tracker.
 class MySQLPersistenceWrapper:
-    """Implements database operations for the Expense Tracker."""
 
     def __init__(self, config: dict) -> None:
-        """Initializes the MySQL persistence wrapper."""
 
         self._config_dict = config
         self.META = config["meta"]
@@ -19,7 +18,6 @@ class MySQLPersistenceWrapper:
 
         self._logger = logging.getLogger(self.__class__.__name__)
 
-        # Database Configuration Constants
         self.DB_CONFIG = {}
 
         connection_config = self.DATABASE["connection"]["config"]
@@ -95,9 +93,9 @@ class MySQLPersistenceWrapper:
 
             if "connection" in locals() and connection.is_connected():
                 connection.close()
-
+ 
+ # Returns an expense file matching the given file name
     def get_expense_file(self, file_name):
-        """Returns an expense file matching the given file name."""
 
         cursor = None
         results = None
