@@ -161,9 +161,22 @@ class ProjectConsoleUI:
         file_name = selected_file[1]
         storage_type = selected_file[3]
 
-        print("\nExpense categories: Food, Education, Utilities, Health, Other")
+        categories = self.expense_services.get_database_categories()
 
-        category = input("Enter expense category: ").strip()
+        print("\nExpense Categories:")
+        for item in categories:
+            print(f"Category ID: {item[0]}, Category: {item[1]}")
+
+        while True:
+            category_id = int(input("Enter category ID: "))
+
+            category_name = self.expense_services.get_category_name(category_id)
+
+            if category_name is not None:
+                break
+
+            print("Invalid category ID. Please try again.")
+
         amount = float(input("Enter expense amount: "))
         expense_date = input("Enter expense date (YYYY-MM-DD): ").strip()
         description = input("Enter expense description: ").strip()
@@ -173,13 +186,13 @@ class ProjectConsoleUI:
         else:
             category = category_id
 
-
         new_expense = {
             "category": category,
             "amount": amount,
             "date": expense_date,
             "description": description
         }
+       
 
         try:
             if storage_type in ("file", "both"):

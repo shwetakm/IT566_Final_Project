@@ -4,6 +4,9 @@ class ExpenseServices:
         self.file_persistence = file_persistence
         self.mysql_persistence = mysql_persistence
 
+    def get_database_categories(self):
+        return self.mysql_persistence.get_categories()
+
     def get_category_name(self, category_id):
         return self.mysql_persistence.get_category_name(category_id) 
 
