@@ -76,7 +76,7 @@ class ProjectConsoleUI:
 
         # Retrieve entries according to storage type
         if storage_type == "file":
-            expenses = self.expense_services.get_expenses(file_name)
+            expenses = self.expense_services.get_file_expenses(file_name)
         else:
             expenses = self.expense_services.get_database_expenses(file_id)
 

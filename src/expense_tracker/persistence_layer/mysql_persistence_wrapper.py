@@ -7,7 +7,6 @@ from mysql.connector import Error
 from mysql.connector.pooling import MySQLConnectionPool
 
 
-# Implements database operations for the Expense Tracker.
 class MySQLPersistenceWrapper:
 
     def __init__(self, config: dict) -> None:
@@ -28,10 +27,12 @@ class MySQLPersistenceWrapper:
         self.DB_CONFIG["port"] = connection_config["port"]
         self.DB_CONFIG["password"] = connection_config["password"]
 
+
         # Database Connection
         self._connection_pool = (
             self._initialize_database_connection_pool(self.DB_CONFIG)
         )
+
 
         # SQL Query Constants
         self.SELECT_ALL_EXPENSE_FILES = (
@@ -65,162 +66,136 @@ class MySQLPersistenceWrapper:
             "VALUES (%s, %s)"
         )
 
-    def get_expense_files(self) -> list:
-        """Returns a list of all expense files."""
 
+    # Retrieve all expense file records
+    def get_expense_files(self):
+
+        connection = None
         cursor = None
-        results = None
 
         try:
             connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
 
-            with connection:
-                cursor = connection.cursor()
+            cursor.execute(self.SELECT_ALL_EXPENSE_FILES)
 
-                with cursor:
-                    cursor.execute(self.SELECT_ALL_EXPENSE_FILES)
-                    results = cursor.fetchall()
+            results = cursor.fetchall()
 
-                return results
+            return results
 
-        except Error as e:
-            self._logger.error(f"Problem with get_expense_files(): {e}")
+        except Error as error:
+            self._logger.error(
+                "Error retrieving expense files: %s", error
+            )
             raise
 
         finally:
-            if cursor:
+            if cursor is not None:
                 cursor.close()
 
-            if "connection" in locals() and connection.is_connected():
-                connection.close()
- 
- # Returns an expense file matching the given file name
-    def get_expense_file(self, file_name):
-
-        cursor = None
-        results = None
-
-        try:
-            connection = self._connection_pool.get_connection()
-
-            with connection:
-                cursor = connection.cursor()
-
-                with cursor:
-                    cursor.execute(
-                        self.SELECT_EXPENSE_FILE_BY_NAME,
-                        (file_name,)
-                    )
-                    results = cursor.fetchone()
-
-                return results
-
-        except Error as e:
-            self._logger.error(f"Problem with get_expense_file(): {e}")
-            raise
-
-        finally:
-            if cursor:
-                cursor.close()
-
-            if "connection" in locals() and connection.is_connected():
+            if connection is not None:
                 connection.close()
 
+
+    # Retrieve entries for a selected file
     def get_expenses(self, file_id):
-        """Returns expenses belonging to a given expense file."""
 
+        connection = None
         cursor = None
-        results = None
 
         try:
             connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
 
-            with connection:
-                cursor = connection.cursor()
+            cursor.execute(
+                self.SELECT_EXPENSE_ENTRIES_BY_FILE_ID,
+                (file_id,)
+            )
 
-                with cursor:
-                    cursor.execute(
-                        self.SELECT_EXPENSE_ENTRIES_BY_FILE_ID,
-                        (file_id,)
-                    )
-                    results = cursor.fetchall()
+            results = cursor.fetchall()
 
-                return results
+            return results
 
-        except Error as e:
-            self._logger.error(f"Problem with get_expenses(): {e}")
+        except Error as error:
+            self._logger.error(
+                "Error retrieving expenses: %s", error
+            )
             raise
 
         finally:
-            if cursor:
+            if cursor is not None:
                 cursor.close()
 
-            if "connection" in locals() and connection.is_connected():
+            if connection is not None:
                 connection.close()
 
+
+    # Retrieve category name
     def get_category_name(self, category_id):
-        """Returns the category name for a given category ID."""
 
+        connection = None
         cursor = None
-        results = None
 
         try:
             connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
 
-            with connection:
-                cursor = connection.cursor()
+            cursor.execute(
+                self.SELECT_CATEGORY_NAME_BY_ID,
+                (category_id,)
+            )
 
-                with cursor:
-                    cursor.execute(
-                        self.SELECT_CATEGORY_NAME_BY_ID,
-                        (category_id,)
-                    )
-                    results = cursor.fetchone()
+            results = cursor.fetchone()
 
-                if results:
-                    return results[0]
+            if results:
+                return results[0]
 
-                return None
+            return None
 
-        except Error as e:
-            self._logger.error(f"Problem with get_category_name(): {e}")
+        except Error as error:
+            self._logger.error(
+                "Problem with get_category_name(): %s", error
+            )
             raise
 
         finally:
-            if cursor:
+            if cursor is not None:
                 cursor.close()
 
-            if "connection" in locals() and connection.is_connected():
+            if connection is not None:
                 connection.close()
 
-    def create_expense_file(self, file_name, storage_type):
-        """Creates a new expense file record."""
 
+    # Create a new expense file 
+    def create_expense_file(self, file_name, storage_type):
+
+        connection = None
         cursor = None
 
         try:
             connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
 
-            with connection:
-                cursor = connection.cursor()
+            cursor.execute(
+                self.INSERT_EXPENSE_FILE,
+                (file_name, storage_type)
+            )
 
-                with cursor:
-                    cursor.execute(
-                        self.INSERT_EXPENSE_FILE,
-                        (file_name, storage_type)
-                    )
-                    connection.commit()
-                    return cursor.lastrowid
+            connection.commit()
 
-        except Error as e:
-            self._logger.error(f"Problem with create_expense_file(): {e}")
+            return cursor.lastrowid
+
+        except Error as error:
+            self._logger.error(
+                "Problem with create_expense_file(): %s", error
+            )
             raise
 
         finally:
-            if cursor:
+            if cursor is not None:
                 cursor.close()
 
-            if "connection" in locals() and connection.is_connected():
+            if connection is not None:
                 connection.close()
 
     def _initialize_database_connection_pool(self, config: dict):
@@ -237,12 +212,14 @@ class MySQLPersistenceWrapper:
                 **config
             )
 
-            self._logger.info("Database connection pool created successfully.")
+            self._logger.info(
+                "Database connection pool created successfully."
+            )
 
             return cnx_pool
 
-        except Error as e:
+        except Error as error:
             self._logger.error(
-                f"Problem creating database connection pool: {e}"
+                "Problem creating database connection pool: %s", error
             )
             raise

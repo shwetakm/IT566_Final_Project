@@ -1,0 +1,51 @@
+
+[
+    {
+        "date": "2026-01-05",
+        "category": "Food",
+        "amount": 45.50,
+        "description": "Grocery shopping"
+    },
+    {
+        "date": "2026-01-08",
+        "category": "Education",
+        "amount": 120.00,
+        "description": "Course materials"
+    },
+    {
+        "date": "2026-01-10",
+        "category": "Utilities",
+        "amount": 85.75,
+        "description": "Electricity bill"
+    },
+    {
+        "date": "2026-01-12",
+        "category": "Health",
+        "amount": 35.00,
+        "description": "Pharmacy expenses"
+    },
+    {
+        "date": "2026-01-15",
+        "category": "Food",
+        "amount": 62.30,
+        "description": "Weekly groceries"
+    },
+    {
+        "date": "2026-01-18",
+        "category": "Other",
+        "amount": 25.00,
+        "description": "Miscellaneous expenses"
+    },
+    {
+        "date": "2026-01-20",
+        "category": "Utilities",
+        "amount": 95.00,
+        "description": "Internet bill"
+    },
+    {
+        "date": "2026-01-22",
+        "category": "Food",
+        "amount": 28.50,
+        "description": "Vegetables and fruits"
+    }
+]
