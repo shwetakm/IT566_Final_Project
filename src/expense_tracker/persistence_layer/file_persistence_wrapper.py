@@ -1,6 +1,7 @@
 
 import json
 from pathlib import Path
+import csv
 
 EXPENSE_FOLDER = Path("src/expense_tracker/data/json_reports")
 
@@ -48,3 +49,23 @@ class FilePersistenceWrapper:
             json.dump(expenses, file, indent=4)
 
 
+    # Export json expense entries to CSV
+    def export_expenses_to_csv(self, file_name, expenses):
+
+        csv_folder = Path("src/expense_tracker/data/csv_reports")
+        csv_folder.mkdir(parents=True, exist_ok=True)
+
+        csv_file_path = csv_folder / f"{file_name}.csv"
+
+        try:
+            with open(csv_file_path, "w", newline="", encoding="utf-8") as csvfile:
+                fieldnames = ["category", "amount", "date", "description"]
+                writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+
+                writer.writeheader()
+                writer.writerows(expenses)
+
+            print(f"Expenses exported successfully to {csv_file_path}")
+
+        except Exception as error:
+            print(f"Error exporting expenses to CSV: {error}")

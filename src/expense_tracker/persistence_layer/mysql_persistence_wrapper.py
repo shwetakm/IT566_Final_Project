@@ -78,6 +78,15 @@ class MySQLPersistenceWrapper:
             "VALUES (%s, %s, %s, %s, %s)"
         )
 
+        self.SELECT_EXPENSES_FOR_EXPORT = (
+            "SELECT c.category_name AS category, e.amount, "
+            "e.`date` AS date, e.description "
+            "FROM expense_entries e "
+            "JOIN expense_categories c ON e.category_id = c.category_id "
+            "WHERE e.file_id = %s "
+            "ORDER BY e.`date`"
+        )
+
 
     # Retrieve all expense file records
     def get_expense_files(self):
@@ -289,6 +298,39 @@ class MySQLPersistenceWrapper:
 
         except Error as error:
             self._logger.error("Error adding expense: %s", error)
+            raise
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+
+            if connection is not None:
+                connection.close()
+
+
+    # Retrieve expenses for CSV export
+    def get_expenses_for_export(self, file_id):
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = self._connection_pool.get_connection()
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                self.SELECT_EXPENSES_FOR_EXPORT,
+                (file_id,)
+            )
+
+            results = cursor.fetchall()
+
+            return results
+
+        except Error as error:
+            self._logger.error(
+                "Error retrieving expenses for export: %s", error
+            )
             raise
 
         finally:

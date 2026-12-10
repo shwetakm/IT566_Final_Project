@@ -23,6 +23,9 @@ class ExpenseServices:
     def save_file_expenses(self, file_name, expenses):
         return self.file_persistence.save_expenses(file_name, expenses)
 
+    def export_expenses_to_csv(self, file_name, expenses):
+        return self.file_persistence.export_expenses_to_csv(file_name, expenses)
+
 
     # MySQL database operations
     def get_database_expense_files(self):
@@ -42,6 +45,9 @@ class ExpenseServices:
 
     def save_database_expense(self, file_id, expense):
         return self.mysql_persistence.save_expense(file_id, expense)
+
+    def get_database_expenses_for_export(self, file_id):
+        return self.mysql_persistence.get_expenses_for_export(file_id)
 
 
     

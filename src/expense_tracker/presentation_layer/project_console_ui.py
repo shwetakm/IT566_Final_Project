@@ -90,10 +90,15 @@ class ProjectConsoleUI:
 
             if user_choice == "add":
                 self.add_new_expense_entry(selected_file)
-                print("New expense entry added successfully.")
             elif user_choice == "export":
-                #self.export_expenses_to_csv(file_path)
-                pass
+                if storage_type == "file":
+                    expenses = self.expense_services.get_file_expenses(file_name)
+                else:
+                    expenses = self.expense_services.get_database_expenses_for_export(file_id)
+
+                self.expense_services.export_expenses_to_csv(
+                    file_name, expenses
+                )
             elif user_choice == "filter":
                 #self.filter_expenses(file_path)
                 pass
