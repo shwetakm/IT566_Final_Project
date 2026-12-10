@@ -19,8 +19,7 @@
                    description
                    creation_date
 
-- One category can have many expenses.
-- One expense file can have many expenses.
+- One expense file can have many expenses entries in `expense_entries`.
 - Files stored only as "File" keep their entries in JSON, not in `expense_entries`.
 
 ## How to Use
@@ -35,6 +34,4 @@
 
 ## Known Limitations
 
-- Typing letters where a number is expected closes the app.
-- Dates are not checked for file storage.
-- Database entries are displayed in a raw format.
+- Input validations are not implemented.
