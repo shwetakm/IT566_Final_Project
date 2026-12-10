@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "category": "Utilities",
+        "amount": 333.0,
+        "date": "2026-12-12",
+        "description": "test"
+    },
+    {
+        "category": "Education",
+        "amount": 222.0,
+        "date": "2026-12-12",
+        "description": "demo"
+    }
+]

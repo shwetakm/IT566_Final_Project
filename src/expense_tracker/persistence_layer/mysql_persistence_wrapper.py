@@ -72,6 +72,12 @@ class MySQLPersistenceWrapper:
             "VALUES (%s, %s)"
         )
 
+        self.INSERT_EXPENSE = (
+            "INSERT INTO expense_entries "
+            "(category_id, amount, `date`, description, file_id) "
+            "VALUES (%s, %s, %s, %s, %s)"
+        )
+
 
     # Retrieve all expense file records
     def get_expense_files(self):
@@ -250,6 +256,39 @@ class MySQLPersistenceWrapper:
             self._logger.error(
                 "Error retrieving expense categories: %s", error
             )
+            raise
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+
+            if connection is not None:
+                connection.close()
+
+    
+    def save_expense(self, file_id, expense):
+        connection = None
+        cursor = None
+
+        try:
+            connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
+
+            cursor.execute(
+                self.INSERT_EXPENSE,
+                (
+                    expense["category"],
+                    expense["amount"],
+                    expense["date"],
+                    expense["description"],
+                    file_id
+                )
+            )
+
+            connection.commit()
+
+        except Error as error:
+            self._logger.error("Error adding expense: %s", error)
             raise
 
         finally:

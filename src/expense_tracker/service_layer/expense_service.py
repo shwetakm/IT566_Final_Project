@@ -41,7 +41,7 @@ class ExpenseServices:
         )
 
     def save_database_expense(self, file_id, expense):
-        return self.mysql_persistence.add_expense(file_id, expense)
+        return self.mysql_persistence.save_expense(file_id, expense)
 
 
     

@@ -165,7 +165,7 @@ class ProjectConsoleUI:
 
         print("\nExpense Categories:")
         for item in categories:
-            print(f"Category ID: {item[0]}, Category: {item[1]}")
+            print(f"Category ID: {item[0]}: {item[1]}")
 
         while True:
             category_id = int(input("Enter category ID: "))
@@ -181,21 +181,19 @@ class ProjectConsoleUI:
         expense_date = input("Enter expense date (YYYY-MM-DD): ").strip()
         description = input("Enter expense description: ").strip()
 
-        if storage_type in ("file", "both"):
-            category = category_name
-        else:
-            category = category_id
-
-        new_expense = {
-            "category": category,
-            "amount": amount,
-            "date": expense_date,
-            "description": description
-        }
+       
        
 
         try:
             if storage_type in ("file", "both"):
+
+                new_expense = {
+                            "category": category_name,
+                            "amount": amount,
+                            "date": expense_date,
+                            "description": description
+                        }
+                 
                 expenses = self.expense_services.get_file_expenses(file_name)
                 expenses.append(new_expense)
 
@@ -204,6 +202,12 @@ class ProjectConsoleUI:
                 )
 
             if storage_type in ("database", "both"):
+                new_expense = {
+                            "category": category_id,
+                            "amount": amount,
+                            "date": expense_date,
+                            "description": description
+                        }
                 self.expense_services.save_database_expense(
                     file_id, new_expense
                 )
