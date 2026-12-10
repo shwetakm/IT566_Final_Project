@@ -20,9 +20,6 @@ class ProjectConsoleUI:
         if expense_files:
             for item in expense_files:
                 print(item[1])
-        else:
-            print("No expense files found.")
-        print(" ")
 
         app_running_flag = True
 
@@ -32,14 +29,11 @@ class ProjectConsoleUI:
 
             if main_menu == "new":
                 self.add_new_expense_file()
-
-            if main_menu == "view":
+            elif main_menu == "view":
                 self.view_expense_file()
-
             elif main_menu == "exit":
                 print("Exiting the application.")
                 app_running_flag = False
-
             else:
                 print("Error: Invalid choice. Please try again.")
 
@@ -85,10 +79,9 @@ class ProjectConsoleUI:
 
         if not expenses:
             print("No expense entries found.")
-            return
-
-        for item in expenses:
-            print(item)
+        else:
+            for item in expenses:
+                print(item)
 
         submenu_running_flag = True
         
@@ -96,7 +89,7 @@ class ProjectConsoleUI:
             user_choice = show_expense_menu() # new entry | export | filter
 
             if user_choice == "add":
-                #self.add_new_expense_entry(file_path)
+                self.add_new_expense_entry(selected_file)
                 print("New expense entry added successfully.")
             elif user_choice == "export":
                 #self.export_expenses_to_csv(file_path)
@@ -160,3 +153,49 @@ class ProjectConsoleUI:
 
         except Exception as error:
             print(f"Problem creating expense file: {error}")
+
+    # Adds a new expense entry to the selected expense file/db
+    def add_new_expense_entry(self, selected_file):
+
+        file_id = selected_file[0]
+        file_name = selected_file[1]
+        storage_type = selected_file[3]
+
+        print("\nExpense categories: Food, Education, Utilities, Health, Other")
+
+        category = input("Enter expense category: ").strip()
+        amount = float(input("Enter expense amount: "))
+        expense_date = input("Enter expense date (YYYY-MM-DD): ").strip()
+        description = input("Enter expense description: ").strip()
+
+        if storage_type in ("file", "both"):
+            category = category_name
+        else:
+            category = category_id
+
+
+        new_expense = {
+            "category": category,
+            "amount": amount,
+            "date": expense_date,
+            "description": description
+        }
+
+        try:
+            if storage_type in ("file", "both"):
+                expenses = self.expense_services.get_file_expenses(file_name)
+                expenses.append(new_expense)
+
+                self.expense_services.save_file_expenses(
+                    file_name, expenses
+                )
+
+            if storage_type in ("database", "both"):
+                self.expense_services.save_database_expense(
+                    file_id, new_expense
+                )
+
+            print("\nExpense entry added successfully.")
+
+        except Exception as error:
+            print(f"Problem adding expense entry: {error}")

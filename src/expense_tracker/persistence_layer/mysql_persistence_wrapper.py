@@ -55,6 +55,12 @@ class MySQLPersistenceWrapper:
             "ORDER BY `date`"
         )
 
+        self.SELECT_ALL_CATEGORIES = (
+            "SELECT category_id, category_name "
+            "FROM expense_categories "
+            "ORDER BY category_id"
+        )
+        
         self.SELECT_CATEGORY_NAME_BY_ID = (
             "SELECT category_name "
             "FROM expense_categories "
@@ -223,3 +229,32 @@ class MySQLPersistenceWrapper:
                 "Problem creating database connection pool: %s", error
             )
             raise
+
+    # Retrieve all expense categories
+    def get_categories(self):
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = self._connection_pool.get_connection()
+            cursor = connection.cursor()
+
+            cursor.execute(self.SELECT_ALL_CATEGORIES)
+
+            results = cursor.fetchall()
+
+            return results
+
+        except Error as error:
+            self._logger.error(
+                "Error retrieving expense categories: %s", error
+            )
+            raise
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+
+            if connection is not None:
+                connection.close()

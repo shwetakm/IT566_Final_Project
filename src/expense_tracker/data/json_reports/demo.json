@@ -1,0 +1,14 @@
+[
+    {
+        "category": "food",
+        "amount": 25.0,
+        "date": "2026-12-08",
+        "description": "demo"
+    },
+    {
+        "category": "education",
+        "amount": 100.0,
+        "date": "2026-12-09",
+        "description": "another demo"
+    }
+]
