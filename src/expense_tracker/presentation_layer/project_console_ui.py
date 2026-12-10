@@ -30,9 +30,8 @@ class ProjectConsoleUI:
 
             main_menu = show_main_menu()
 
-            # Temporarily disabled while testing JSON file viewing.
-            # if main_menu == "new":
-            #     self.add_new_expense_file()
+            if main_menu == "new":
+                self.add_new_expense_file()
 
             if main_menu == "view":
                 expense_files = self.list_expense_files()
@@ -88,3 +87,52 @@ class ProjectConsoleUI:
 
         for item in expenses:
             print(item)
+
+    # Creates a new expense file
+    def add_new_expense_file(self):
+
+        file_name = input("\nEnter expense file name: ").strip()
+
+        if not file_name:
+            print("Error: File name cannot be empty.")
+            return
+
+        # Check whether the expense file already exists
+        expense_files = self.list_expense_files()
+
+        for item in expense_files:
+            if item[1] == file_name:
+                print("Error: Expense file already exists.")
+                return
+
+        # Select storage type
+        print("\nSelect storage type:")
+        print("1. File")
+        print("2. Database")
+        print("3. Both")
+
+        storage_choice = input("Enter your choice: ").strip()
+
+        if storage_choice == "1":
+            storage_type = "file"
+        elif storage_choice == "2":
+            storage_type = "database"
+        elif storage_choice == "3":
+            storage_type = "both"
+        else:
+            print("Invalid storage choice.")
+            return
+
+        try:
+            if storage_type in ("file", "both"):
+                self.expense_services.create_file_expense_file(file_name)
+
+            self.expense_services.create_database_expense_file(
+                file_name,
+                storage_type
+            )
+
+            print("\nExpense file created successfully.")
+
+        except Exception as error:
+            print(f"Problem creating expense file: {error}")

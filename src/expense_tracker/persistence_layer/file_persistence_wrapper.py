@@ -13,11 +13,6 @@ class FilePersistenceWrapper:
     def create_expense_file(self, file_name):
         file_path = EXPENSE_FOLDER / f"{file_name}.json"
 
-        if file_path.exists():
-            raise FileExistsError(
-                "The expense file already exists."
-            )
-
         with open(file_path, "x", encoding="utf-8") as file:
             json.dump([], file, indent=4)
 

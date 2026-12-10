@@ -9,7 +9,7 @@ class ExpenseServices:
     def get_expense_files(self):
         return self.file_persistence.get_expense_files()
 
-    def create_expense_file(self, file_name):
+    def create_file_expense_file(self, file_name):
         return self.file_persistence.create_expense_file(file_name)
 
     def get_file_expenses(self, file_name):
