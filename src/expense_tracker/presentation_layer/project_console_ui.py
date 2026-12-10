@@ -100,8 +100,7 @@ class ProjectConsoleUI:
                     file_name, expenses
                 )
             elif user_choice == "filter":
-                #self.filter_expenses(file_path)
-                pass
+                self.filter_expenses(selected_file)
             elif user_choice == "return":
                 submenu_running_flag = False
                 print("Returning to the main menu...")
@@ -221,3 +220,81 @@ class ProjectConsoleUI:
 
         except Exception as error:
             print(f"Problem adding expense entry: {error}")
+
+
+    # Filters and displays expenses based on category or date range
+    def filter_expenses(self, selected_file):
+
+        file_id = selected_file[0]
+        file_name = selected_file[1]
+        storage_type = selected_file[3]
+
+        categories = self.expense_services.get_database_categories()
+
+        print("\n------------ Filter and Display Expenses ------------")
+
+        for category in categories:
+            print(f"{category[0]}. {category[1]}")
+
+        print("6. Date Range")
+        print("7. Return")
+
+        category_filter = input("Enter your choice: ").strip()
+
+        if category_filter == "7":
+            return
+
+        if category_filter == "6":
+            start_date = input("Start date (YYYY-MM-DD): ").strip()
+            end_date = input("End date (YYYY-MM-DD): ").strip()
+
+            if storage_type == "file":
+                expenses = self.expense_services.get_file_expenses(file_name)
+
+                for item in expenses:
+                    if start_date <= item["date"] <= end_date:
+                        print(
+                            f'{item["category"]} | {item["date"]} | '
+                            f'${item["amount"]} | {item["description"]}'
+                        )
+
+            else:
+                expenses = self.expense_services.get_database_expenses(file_id)
+
+                for item in expenses:
+                    if start_date <= str(item[3]) <= end_date:
+                        category_name = self.expense_services.get_category_name(item[1])
+                        print(
+                            f'{category_name} | {item[3]} | '
+                            f'${item[2]} | {item[4]}'
+                        )
+
+        else:
+            category_id = int(category_filter)
+
+            category_name = self.expense_services.get_category_name(category_id)
+
+            if category_name is None:
+                print("Invalid category ID.")
+                return
+
+            if storage_type == "file":
+                expenses = self.expense_services.get_file_expenses(file_name)
+                print("file expenses:", expenses)
+
+                for item in expenses:
+                    if item["category"] == category_name:
+                        print(
+                            f'{item["category"]} | {item["date"]} | '
+                            f'${item["amount"]} | {item["description"]}'
+                        )
+
+            else:
+                expenses = self.expense_services.get_database_expenses(file_id)
+    
+                for item in expenses:
+                    if item[1] == category_id:
+                        print(
+                            f'{category_name} | {item[3]} | '
+                            f'${item[2]} | {item[4]}'
+                        )
