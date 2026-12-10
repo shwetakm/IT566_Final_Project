@@ -1,6 +1,15 @@
 # Python cache
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
 
+# Virtual environment
+.venv/
+
+# Environment and log files
+.env
+logs/*.log
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
